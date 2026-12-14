@@ -17,8 +17,14 @@ export const state = {
 };
 
 export function showTab(name) {
-  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+  document.querySelector('main').scrollTop = 0;
   state.emit('tab', name);
 }
 
@@ -59,6 +65,12 @@ async function main() {
     document.body.innerHTML = '<p style="padding:40px">The server has stopped. You can close this tab.</p>';
   });
   document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.isContentEditable ||
+        e.target.matches('input,textarea,select') || document.querySelector('.modal-back,dialog[open]')) return;
+    e.preventDefault();
+    document.getElementById('quick-search-q').focus();
+  });
   document.getElementById('quick-search').addEventListener('submit', (e) => {
     e.preventDefault();
     showTab('help');
